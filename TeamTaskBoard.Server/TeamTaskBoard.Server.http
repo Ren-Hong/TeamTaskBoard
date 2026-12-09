@@ -1,0 +1,6 @@
+@TeamTaskBoard.Server_HostAddress = http://localhost:5089
+
+GET {{TeamTaskBoard.Server_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

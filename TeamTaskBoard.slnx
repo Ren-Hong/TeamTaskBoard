@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="teamtaskboard.client/teamtaskboard.client.esproj">
+    <Build />
+    <Deploy />
+  </Project>
+  <Project Path="TeamTaskBoard.Server/TeamTaskBoard.Server.csproj" />
+</Solution>
