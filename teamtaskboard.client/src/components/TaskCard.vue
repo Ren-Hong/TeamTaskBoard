@@ -1,5 +1,9 @@
+<script setup>
+defineProps({ task: Object })
+</script>
+
 <template>
   <article>
-    <!-- 這裡會顯示一筆任務。 -->
+    <h2>{{ task.title }}</h2>
   </article>
 </template>
