@@ -1,7 +1,10 @@
 <script setup>
+import { computed, ref } from 'vue'
 import TaskColumn from '../components/TaskColumn.vue'
 
-const tasks = [
+//ref() 是 Vue 提供的函式。你給它一個初始值，它會回傳一個 Vue 能追蹤的物件，原本的值放在這個物件的 .value 裡
+//這一課先記三個就好：ref(初始值) 建立可追蹤的資料、.value 取出目前的值、computed 用這份資料算出各欄的任務。
+const tasks = ref([
   { id: 1, title: '測試手機版搜尋', status: 'todo' },
   { id: 2, title: '驗證商品圖片', status: 'doing' },
   { id: 3, title: '建立 Azure SQL 資料庫', status: 'done' },
@@ -11,16 +14,26 @@ const tasks = [
   { id: 7, title: '撰寫賣場操作說明', status: 'doing' },
   { id: 8, title: '建立測試賣場', status: 'done' },
   { id: 9, title: '部署商城到 Azure', status: 'done' }
-]
+])
 
-const todoTasks = tasks.filter(task => task.status === 'todo')
-const doingTasks = tasks.filter(task => task.status === 'doing')
-const doneTasks = tasks.filter(task => task.status === 'done')
+const todoTasks = computed(() => tasks.value.filter(task => task.status === 'todo'))
+const doingTasks = computed(() => tasks.value.filter(task => task.status === 'doing'))
+const doneTasks = computed(() => tasks.value.filter(task => task.status === 'done'))
+// computed 接收一個計算函式(委派涵式) 委派會先收下你匿名函式，等有人需要結果時才執行。拿待辦清單來看：
+// computed 接收一個函式，依任務狀態算出各欄的清單。
+// 第一次讀取結果時才計算。依賴的資料沒變，就沿用上次的結果。
+// 任務的 status 改變後，下次讀取結果時會重新篩選。
+
+function completeMobileSearch() {
+  const task = tasks.value.find(task => task.id === 1)
+  if (task) task.status = 'done'
+}
 </script>
 
 <template>
   <section>
     <h1>團隊任務看板</h1>
+    <button type="button" @click="completeMobileSearch">完成手機版搜尋</button>
     <div class="board-columns">
       <TaskColumn title="待辦" :tasks="todoTasks" />
       <TaskColumn title="進行中" :tasks="doingTasks" />
