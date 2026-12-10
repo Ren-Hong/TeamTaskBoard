@@ -24,8 +24,8 @@ const doneTasks = computed(() => tasks.value.filter(task => task.status === 'don
 // 第一次讀取結果時才計算。依賴的資料沒變，就沿用上次的結果。
 // 任務的 status 改變後，下次讀取結果時會重新篩選。
 
-function completeMobileSearch() {
-  const task = tasks.value.find(task => task.id === 1)
+function completeTask(taskId) {
+  const task = tasks.value.find(task => task.id === taskId)
   if (task) task.status = 'done'
 }
 </script>
@@ -33,10 +33,12 @@ function completeMobileSearch() {
 <template>
   <section>
     <h1>團隊任務看板</h1>
-    <button type="button" @click="completeMobileSearch">完成手機版搜尋</button>
     <div class="board-columns">
-      <TaskColumn title="待辦" :tasks="todoTasks" />
-      <TaskColumn title="進行中" :tasks="doingTasks" />
+      <!--@complete="completeTask" 是在設定事件監聽。意思是：「當這個 TaskColumn 發出 complete 事件，就呼叫我上面寫好的 completeTask 函式-->
+      <!--: 是 v-bind 的縮寫。把父元件的 todoTasks 傳給子元件的 tasks prop。-->
+      <!--@ 是 v-on 的縮寫。監聽子元件的 complete 事件，事件發生時執行 completeTask。-->
+      <TaskColumn title="待辦" :tasks="todoTasks" @complete="completeTask" />
+      <TaskColumn title="進行中" :tasks="doingTasks" @complete="completeTask" />
       <TaskColumn title="完成" :tasks="doneTasks" />
     </div>
   </section>
