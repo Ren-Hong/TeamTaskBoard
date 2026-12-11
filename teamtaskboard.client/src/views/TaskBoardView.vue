@@ -16,6 +16,9 @@ const tasks = ref([
   { id: 9, title: '部署商城到 Azure', status: 'done' }
 ])
 
+const newTaskTitle = ref('')
+let nextTaskId = Math.max(0, ...tasks.value.map(task => task.id)) + 1
+
 const todoTasks = computed(() => tasks.value.filter(task => task.status === 'todo'))
 const doingTasks = computed(() => tasks.value.filter(task => task.status === 'doing'))
 const doneTasks = computed(() => tasks.value.filter(task => task.status === 'done'))
@@ -23,6 +26,15 @@ const doneTasks = computed(() => tasks.value.filter(task => task.status === 'don
 // computed 接收一個函式，依任務狀態算出各欄的清單。
 // 第一次讀取結果時才計算。依賴的資料沒變，就沿用上次的結果。
 // 任務的 status 改變後，下次讀取結果時會重新篩選。
+
+function addTask() {
+  const title = newTaskTitle.value.trim()
+  if (!title) return
+
+  tasks.value.push({ id: nextTaskId, title, status: 'todo' })
+  nextTaskId += 1
+  newTaskTitle.value = ''
+}
 
 function completeTask(taskId) {
   const task = tasks.value.find(task => task.id === taskId)
@@ -33,6 +45,15 @@ function completeTask(taskId) {
 <template>
   <section>
     <h1>團隊任務看板</h1>
+    <!--v-model="newTaskTitle" 讓輸入框的文字和變數雙向同步。打字會更新變數，清空變數也會清空輸入框。-->
+    <form @submit.prevent="addTask">
+      <label for="new-task-title">任務標題</label>
+      <input id="new-task-title" v-model="newTaskTitle" placeholder="輸入任務標題" required />
+      <!--v-model="newTaskTitle" 的意思是：讓這個輸入框的文字和 newTaskTitle 保持同步。-->
+      <!--v-bind 單向帶入：newTaskTitle 變了，輸入框會跟著更新。-->
+      <!--v-model 雙向同步：除了變數能更新輸入框，你在輸入框打字也會更新 newTaskTitle。-->
+      <button type="submit">新增</button>
+    </form>
     <div class="board-columns">
       <!--@complete="completeTask" 是在設定事件監聽。意思是：「當這個 TaskColumn 發出 complete 事件，就呼叫我上面寫好的 completeTask 函式-->
       <!--: 是 v-bind 的縮寫。把父元件的 todoTasks 傳給子元件的 tasks prop。-->
