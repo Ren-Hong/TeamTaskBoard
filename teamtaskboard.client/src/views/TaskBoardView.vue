@@ -1,25 +1,16 @@
 <script setup>
 import { computed, ref } from 'vue'
+import { RouterLink } from 'vue-router'
 import TaskColumn from '../components/TaskColumn.vue'
+import { projects } from '../data/projects.js'
 
-//ref() 是 Vue 提供的函式。你給它一個初始值，它會回傳一個 Vue 能追蹤的物件，原本的值放在這個物件的 .value 裡
-//這一課先記三個就好：ref(初始值) 建立可追蹤的資料、.value 取出目前的值、computed 用這份資料算出各欄的任務。
-const tasks = ref([
-  { id: 1, title: '測試手機版搜尋', status: 'todo' },
-  { id: 2, title: '驗證商品圖片', status: 'doing' },
-  { id: 3, title: '建立 Azure SQL 資料庫', status: 'done' },
-  { id: 4, title: '檢查購物車結帳流程', status: 'todo' },
-  { id: 5, title: '整理商城上線檢查清單', status: 'todo' },
-  { id: 6, title: '調整商品分類圖示', status: 'doing' },
-  { id: 7, title: '撰寫賣場操作說明', status: 'doing' },
-  { id: 8, title: '建立測試賣場', status: 'done' },
-  { id: 9, title: '部署商城到 Azure', status: 'done' }
-])
+const props = defineProps({ projectId: { type: String, required: true } })
+const project = computed(() => projects.value.find(project => project.id === props.projectId)) //找出Router 傳進來的參數
+const tasks = computed(() => project.value?.tasks ?? [])
 
 const newTaskTitle = ref('')
 const editingTask = ref(null)
 const draftTitle = ref('')
-let nextTaskId = Math.max(0, ...tasks.value.map(task => task.id)) + 1
 
 const todoTasks = computed(() => tasks.value.filter(task => task.status === 'todo'))
 const doingTasks = computed(() => tasks.value.filter(task => task.status === 'doing'))
@@ -31,10 +22,10 @@ const doneTasks = computed(() => tasks.value.filter(task => task.status === 'don
 
 function addTask() {
   const title = newTaskTitle.value.trim()
-  if (!title) return
+  if (!project.value || !title) return
 
+  const nextTaskId = Math.max(0, ...tasks.value.map(task => task.id)) + 1
   tasks.value.push({ id: nextTaskId, title, status: 'todo' })
-  nextTaskId += 1
   newTaskTitle.value = ''
 }
 
@@ -72,8 +63,9 @@ function saveEdit() {
 </script>
 
 <template>
-  <section>
-    <h1>團隊任務看板</h1>
+  <RouterLink :to="{ name: 'projects' }">返回專案列表</RouterLink>
+  <section v-if="project">
+    <h1>{{ project.name }}</h1>
     <!--v-model="newTaskTitle" 讓輸入框的文字和變數雙向同步。打字會更新變數，清空變數也會清空輸入框。-->
     <form @submit.prevent="addTask">
       <label for="new-task-title">任務標題</label>
@@ -99,6 +91,7 @@ function saveEdit() {
       <TaskColumn title="完成" :tasks="doneTasks" @edit="openEditor" />
     </div>
   </section>
+  <p v-else>找不到這個專案。</p>
 </template>
 
 <style scoped>

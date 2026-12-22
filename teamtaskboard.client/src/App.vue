@@ -1,9 +1,11 @@
 <script setup>
-import TaskBoardView from './views/TaskBoardView.vue'
+import { RouterView, useRoute } from 'vue-router'
+
+const route = useRoute()
 </script>
 
 <template>
   <main>
-    <TaskBoardView />
+    <RouterView :key="route.path" />
   </main>
 </template>
