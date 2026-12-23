@@ -12,9 +12,20 @@ const newTaskTitle = ref('')
 const editingTask = ref(null)
 const draftTitle = ref('')
 
-const todoTasks = computed(() => tasks.value.filter(task => task.status === 'todo'))
-const doingTasks = computed(() => tasks.value.filter(task => task.status === 'doing'))
-const doneTasks = computed(() => tasks.value.filter(task => task.status === 'done'))
+const searchText = ref('')
+
+// 先依標題搜尋。新增任務和計算下一個 ID 時，仍使用完整的 tasks。
+const filteredTasks = computed(() => {
+  const keyword = searchText.value.trim().toLowerCase()
+  if (!keyword) return tasks.value //回傳整個專案的任務
+
+  return tasks.value.filter(task => task.title.toLowerCase().includes(keyword)) //依關鍵字過濾專案任務
+})
+
+// 再把搜尋結果依狀態分到三欄。
+const todoTasks = computed(() => filteredTasks.value.filter(task => task.status === 'todo'))
+const doingTasks = computed(() => filteredTasks.value.filter(task => task.status === 'doing'))
+const doneTasks = computed(() => filteredTasks.value.filter(task => task.status === 'done'))
 // computed 接收一個計算函式(委派涵式) 委派會先收下你匿名函式，等有人需要結果時才執行。拿待辦清單來看：
 // computed 接收一個函式，依任務狀態算出各欄的清單。
 // 第一次讀取結果時才計算。依賴的資料沒變，就沿用上次的結果。
@@ -82,6 +93,12 @@ function saveEdit() {
       <button type="submit">儲存</button>
       <button type="button" @click="cancelEdit">取消</button>
     </form>
+    <div class="task-search">
+      <label for="task-search">搜尋任務</label>
+      <input id="task-search" v-model="searchText" type="search" placeholder="輸入標題關鍵字" />
+      <button type="button" :disabled="!searchText" @click="searchText = ''">清除搜尋</button>
+      <span role="status">顯示 {{ filteredTasks.length }} 筆，共 {{ tasks.length }} 筆</span>
+    </div>
     <div class="board-columns">
       <!--@complete="completeTask" 是在設定事件監聽。意思是：「當這個 TaskColumn 發出 complete 事件，就呼叫我上面寫好的 completeTask 函式-->
       <!--: 是 v-bind 的縮寫。把父元件的 todoTasks 傳給子元件的 tasks prop。-->
@@ -95,6 +112,14 @@ function saveEdit() {
 </template>
 
 <style scoped>
+.task-search {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
 .task-editor {
   border: 1px solid var(--color-border);
   border-radius: 8px;
