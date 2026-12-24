@@ -1,6 +1,6 @@
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
 
-export const projects = ref([
+const defaultProjects = [
   {
     id: '1',
     name: '綠葉市集上線',
@@ -25,4 +25,33 @@ export const projects = ref([
       { id: 3, title: '完成任務標題編輯', status: 'done' }
     ]
   }
-])
+]
+
+function loadProjects() {
+  const savedProjects = localStorage.getItem('team-task-board-projects')
+  if (!savedProjects) return defaultProjects
+
+  try {
+    const parsedProjects = JSON.parse(savedProjects)
+    return Array.isArray(parsedProjects) ? parsedProjects : defaultProjects
+  } catch {
+    return defaultProjects
+  }
+}
+
+export const projects = ref(loadProjects())
+//computed 會回傳計算結果 watch 在改變時執行動作
+watch(
+  projects, //projects 是監聽目標。
+  currentProjects => { // currentProjects => { ... } 是變更後要做的事。Vue 把最新資料交給 currentProjects，再轉成 JSON 文字存入 localStorage。
+    localStorage.setItem('team-task-board-projects', JSON.stringify(currentProjects))
+  },
+  { deep: true }
+  // { deep: true } 是 watch 的設定，意思是往 projects 裡面看，連巢狀資料變動也要監聽。
+  // projects
+  //  └── 專案
+  //        └── tasks
+  //               └── 任務
+  //                     ├── title
+  //                     └── status
+)
