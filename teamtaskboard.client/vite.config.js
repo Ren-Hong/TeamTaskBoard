@@ -47,9 +47,9 @@ export default defineConfig({
     },
     server: {
         proxy: {
-            '^/weatherforecast': {
+            '^/api': { // 網址以 /api 開頭的請求，請送到 target (37行) 指定的 ASP.NET 後端。
                 target,
-                secure: false
+                secure: false //轉送 HTTPS 請求時，不要因為後端的憑證驗證不通過而拒絕連線。
             }
         },
         port: parseInt(env.DEV_SERVER_PORT || '56348'),

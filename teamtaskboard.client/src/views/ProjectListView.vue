@@ -1,7 +1,46 @@
 <script setup>
-import { reactive } from 'vue'
+import { onMounted, reactive, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { projects } from '../data/projects.js'
+
+const isLoading = ref(false)
+const loadError = ref('')
+
+// onMounted() 是 Vue 提供的生命週期函式。它的意思是：等這個元件的畫面已經放進網頁後，再執行裡面的程式。
+// 「生命週期」就是一個 Vue 元件從建立、顯示、更新到移除的過程。Vue 在這些階段提供了可以執行程式碼的時機。
+// 可以把元件想成一個有開關的頁面：
+// 建立元件 → 顯示到畫面 → 資料改變、畫面更新 → 離開頁面、元件移除
+//                ↑
+//            onMounted
+
+// ProjectListView 掛載
+//        ↓
+// Fetch 取得 API 資料
+//        ↓
+// projects.value = ...
+//        ↓
+// watch 看到 projects 改變
+//        ↓
+// JSON.stringify(...)
+//        ↓
+// 寫入 localStorage
+onMounted(async () => {
+  isLoading.value = true
+  loadError.value = ''
+
+  try {
+    const response = await fetch('/api/projects')
+    if (!response.ok) throw new Error('專案資料載入失敗')
+
+    const apiProjects = await response.json()
+    const savedProjects = localStorage.getItem('team-task-board-projects')
+    projects.value = savedProjects ? JSON.parse(savedProjects) : apiProjects
+  } catch {
+    loadError.value = '無法載入專案，請確認後端 API 已啟動。'
+  } finally {
+    isLoading.value = false
+  }
+})
 
 //          ref()                   reactive()
 
@@ -77,6 +116,8 @@ function addProject() {
 <template>
   <section>
     <h1>專案列表</h1>
+    <p v-if="isLoading" role="status">載入專案中…</p>
+    <p v-else-if="loadError" role="alert">{{ loadError }}</p>
     <form @submit.prevent="addProject">
       <p>
         <label>專案名稱 <input v-model="form.name" required /></label>
