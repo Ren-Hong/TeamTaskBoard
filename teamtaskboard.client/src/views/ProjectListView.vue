@@ -13,24 +13,17 @@ const loadError = ref('')
 //                ↑
 //            onMounted
 
-// ProjectListView 掛載
-//        ↓
-// Fetch 取得 API 資料
-//        ↓
-// projects.value = ...
-//        ↓
-// watch 看到 projects 改變
-//        ↓
-// JSON.stringify(...)
-//        ↓
-// 寫入 localStorage
-onMounted(async () => {
+async function loadProjects() {
+  if (isLoading.value) return
+
   isLoading.value = true
   loadError.value = ''
 
   try {
     const response = await fetch('/api/projects')
-    if (!response.ok) throw new Error('專案資料載入失敗')
+    if (!response.ok) {
+      throw new Error(`API 回應錯誤：${response.status}`)
+    }
 
     const apiProjects = await response.json()
     const savedProjects = localStorage.getItem('team-task-board-projects')
@@ -40,7 +33,9 @@ onMounted(async () => {
   } finally {
     isLoading.value = false
   }
-})
+}
+
+onMounted(loadProjects)
 
 //          ref()                   reactive()
 
@@ -125,9 +120,15 @@ function addProject() {
       <p>
         <label>專案描述 <input v-model="form.description" placeholder="選填" /></label>
       </p>
-      <button type="submit" :disabled="!form.name.trim()">新增專案</button>
+      <button type="submit" :disabled="!form.name.trim() || isLoading">新增專案</button>
       <button type="button" @click="clearForm">清空</button>
     </form>
+    <button type="button" :disabled="isLoading" @click="loadProjects">
+      {{ isLoading ? '載入中…' : '重新載入專案' }}
+    </button>
+    <button v-if="loadError" type="button" :disabled="isLoading" @click="loadProjects">
+      重試
+    </button>
 
     <ul>
       <li v-for="project in projects" :key="project.id">
